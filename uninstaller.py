@@ -4,8 +4,6 @@ PROJECT: SCIT-BOSS ADVANCED WINDOWS SOFTWARE UNINSTALLER
 DEVELOP BY: SHAWN CHOWDHURY
 WWW.SOFTKEYBAZAR.COM | WWW.SCITBOSS.COM | WWW.CRACKYBAY.COM
 
-Build: pyinstaller --onefile --windowed --name SCITBOSS_Uninstaller uninstaller.py
-Run:   python uninstaller.py
 """
 
 import os
@@ -1823,10 +1821,10 @@ class App(tk.Tk):
         sep2 = tk.Frame(body, bg=t["border"], height=1)
         sep2.pack(fill="x", pady=10)
 
-        tk.Label(body, text="Build Command:", bg=t["card"], fg=t["muted"],
+        tk.Label(body, text="Run Command:", bg=t["card"], fg=t["muted"],
                  font=("Segoe UI", 8)).pack()
         tk.Label(body,
-                 text="pyinstaller --onefile --windowed --name SCITBOSS_Uninstaller uninstaller.py",
+                 text="python uninstaller.py",
                  bg=t["entry"], fg=t["good"], font=("Consolas", 8),
                  padx=8, pady=4).pack(pady=3)
 
