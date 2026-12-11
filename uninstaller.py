@@ -4,6 +4,8 @@ PROJECT: SCIT-BOSS ADVANCED WINDOWS SOFTWARE UNINSTALLER
 DEVELOP BY: SHAWN CHOWDHURY
 WWW.SOFTKEYBAZAR.COM | WWW.SCITBOSS.COM | WWW.CRACKYBAY.COM
 
+Build: pyinstaller --onefile --windowed --name SCITBOSS_Uninstaller uninstaller.py
+Run:   python uninstaller.py
 """
 
 import os
@@ -24,9 +26,9 @@ APP_TITLE = "SCIT-BOSS Advanced Uninstaller"
 APP_VERSION = "3.1.0"
 BRAND_URLS = "WWW.SOFTKEYBAZAR.COM  |  WWW.SCITBOSS.COM  |  WWW.CRACKYBAY.COM"
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # THEMES
-# ---------------------------------------------------------------------------
+# ===================================================================
 THEMES = {
     "dark": {
         "bg": "#0a0e14", "panel": "#111820", "card": "#182230", "card2": "#1f2b3a",
@@ -44,9 +46,9 @@ THEMES = {
     },
 }
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # UTILITIES
-# ---------------------------------------------------------------------------
+# ===================================================================
 def is_admin():
     try:
         return ctypes.windll.shell32.IsUserAnAdmin() != 0
@@ -106,9 +108,9 @@ def _read_val(key, name):
     except Exception:
         return None
 
-# ---------------------------------------------------------------------------
-# INSTALLED SOFTWARE SCAN
-# ---------------------------------------------------------------------------
+# ===================================================================
+# SOFTWARE SCAN
+# ===================================================================
 UNINSTALL_KEYS = [
     (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
     (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
@@ -178,9 +180,9 @@ def scan_installed_software():
                 pass
     return sorted(apps.values(), key=lambda x: x["name"].lower())
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # SYSTEM INFO
-# ---------------------------------------------------------------------------
+# ===================================================================
 def system_info():
     info = {}
     try:
@@ -210,9 +212,9 @@ def disk_free():
     except Exception:
         return 0
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # STARTUP
-# ---------------------------------------------------------------------------
+# ===================================================================
 STARTUP_KEYS = [
     (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", "HKCU Run"),
     (winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\Run", "HKLM Run"),
@@ -249,9 +251,9 @@ def scan_startup():
         pass
     return entries
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # SERVICES
-# ---------------------------------------------------------------------------
+# ===================================================================
 def scan_services():
     services = []
     ok, out = run_hidden('sc query type= service state= all')
@@ -279,9 +281,9 @@ def scan_services():
                     s["state"] = mm.group(1)
     return services
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # DEEP SCAN
-# ---------------------------------------------------------------------------
+# ===================================================================
 def deep_scan(app, settings):
     candidates = []
     name = app["name"].lower()
@@ -339,9 +341,9 @@ def deep_scan(app, settings):
         out.append(c)
     return out
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # REGISTRY SCAN
-# ---------------------------------------------------------------------------
+# ===================================================================
 REG_CLEAN_ROOTS = [
     (winreg.HKEY_CURRENT_USER, r"Software"),
     (winreg.HKEY_LOCAL_MACHINE, r"Software"),
@@ -382,9 +384,9 @@ def scan_registry_leftovers(app):
                 pass
     return hits
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # BACKUP
-# ---------------------------------------------------------------------------
+# ===================================================================
 BACKUP_DIR = Path(os.environ.get("LOCALAPPDATA", os.path.expanduser("~"))) / "SCITBOSS_Backups"
 
 def ensure_backup_dir():
@@ -405,9 +407,9 @@ def backup_registry_key(hive_str, path, name):
     except Exception as e:
         return False, "", str(e)
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # UNINSTALL EXEC
-# ---------------------------------------------------------------------------
+# ===================================================================
 def execute_uninstall(app, silent=False):
     cmd = app.get("quiet_uninstall") if silent and app.get("quiet_uninstall") else app.get("uninstall")
     if not cmd:
@@ -418,9 +420,9 @@ def execute_uninstall(app, silent=False):
     except Exception as e:
         return False, str(e)
 
-# ---------------------------------------------------------------------------
+# ===================================================================
 # HTML REPORT
-# ---------------------------------------------------------------------------
+# ===================================================================
 def generate_html_report(data, out_path):
     rows = "".join(f"<tr><td>{r}</td></tr>" for r in data.get("removed_files", []))
     reg_rows = "".join(f"<tr><td>{r}</td></tr>" for r in data.get("removed_registry", []))
@@ -456,9 +458,9 @@ th{{background:#1f2b3a;color:#00d4ff}}
         f.write(html)
     return out_path
 
-# ===========================================================================
+# ===================================================================
 # GUI APPLICATION
-# ===========================================================================
+# ===================================================================
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -471,7 +473,6 @@ class App(tk.Tk):
         y = (sh - h) // 2
         self.geometry(f"{w}x{h}+{x}+{y}")
         self.minsize(1000, 620)
-
         self.overrideredirect(True)
 
         self.theme_name = "dark"
@@ -489,7 +490,6 @@ class App(tk.Tk):
         self.uninstall_history = []
         self.current_leftovers = []
         self.current_reg_leftovers = []
-        # Central state — survives page changes
         self.selected_app_id = None
 
         self._drag_data = {"x": 0, "y": 0}
@@ -501,9 +501,6 @@ class App(tk.Tk):
         self.show_page("Dashboard")
         self.after(200, self._auto_scan_async)
 
-    # ===================================================================
-    # STYLES
-    # ===================================================================
     def _setup_styles(self):
         t = self.theme
         style = ttk.Style()
@@ -536,14 +533,10 @@ class App(tk.Tk):
         style.map("TCombobox", fieldbackground=[("readonly", t["entry"])],
                   foreground=[("readonly", t["fg"])])
 
-    # ===================================================================
-    # SHELL
-    # ===================================================================
     def _build_shell(self):
         t = self.theme
         self.configure(bg=t["bg"])
 
-        # Title bar
         self.titlebar = tk.Frame(self, bg=t["titlebar"], height=34)
         self.titlebar.pack(side="top", fill="x")
         self.titlebar.pack_propagate(False)
@@ -591,7 +584,6 @@ class App(tk.Tk):
             child.bind("<ButtonPress-1>", self._start_drag)
             child.bind("<B1-Motion>", self._on_drag)
 
-        # Sidebar
         self.sidebar = tk.Frame(self, bg=t["panel"], width=210)
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
@@ -649,7 +641,6 @@ class App(tk.Tk):
         tk.Label(footer, text="softkeybazar.com", bg=t["panel"], fg=t["muted"],
                  font=("Segoe UI", 6)).pack()
 
-        # Main area
         self.main = tk.Frame(self, bg=t["bg"])
         self.main.pack(side="left", fill="both", expand=True)
 
@@ -697,9 +688,6 @@ class App(tk.Tk):
                  bg=t["panel"], fg=t["muted"], font=("Segoe UI", 7)
                  ).pack(side="right", padx=10, pady=3)
 
-    # ===================================================================
-    # WINDOW CONTROLS
-    # ===================================================================
     def _minimize(self):
         try:
             self.overrideredirect(False)
@@ -756,9 +744,6 @@ class App(tk.Tk):
         self._build_shell()
         self.show_page(getattr(self, "current_page", "Dashboard"))
 
-    # ===================================================================
-    # PAGE ROUTER
-    # ===================================================================
     def show_page(self, name):
         self.current_page = name
         t = self.theme
@@ -816,9 +801,6 @@ class App(tk.Tk):
                 tk.Label(self.content, text=f"Page error: {e}",
                          bg=t["bg"], fg=t["bad"]).pack()
 
-    # ===================================================================
-    # WIDGET FACTORIES
-    # ===================================================================
     def card(self, parent, title=None, icon=None):
         t = self.theme
         outer = tk.Frame(parent, bg=t["border"], bd=0)
@@ -892,9 +874,6 @@ class App(tk.Tk):
         vsb.pack(side="right", fill="y")
         return tree
 
-    # ===================================================================
-    # AUTO SCAN
-    # ===================================================================
     def _auto_scan_async(self):
         def worker():
             try:
@@ -916,9 +895,6 @@ class App(tk.Tk):
     def _get_app_by_id(self, app_id):
         return next((a for a in self.software if a["id"] == app_id), None)
 
-    # ===================================================================
-    # DASHBOARD
-    # ===================================================================
     def page_dashboard(self, parent):
         t = self.theme
         info = system_info()
@@ -983,9 +959,6 @@ class App(tk.Tk):
         for a in self.software[:8]:
             tv.insert("", "end", values=(a["name"], a["publisher"], a["version"], a["arch"]))
 
-    # ===================================================================
-    # INSTALLED SOFTWARE
-    # ===================================================================
     def page_software(self, parent):
         t = self.theme
         bar = tk.Frame(parent, bg=t["bg"])
@@ -1125,9 +1098,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showerror("Details", str(e))
 
-    # ===================================================================
-    # DEEP UNINSTALLER
-    # ===================================================================
     def page_deep(self, parent):
         t = self.theme
         top_outer, top_inner = self.card(parent, "Target Application", "🎯")
@@ -1137,7 +1107,6 @@ class App(tk.Tk):
 
         self.deep_combo = ttk.Combobox(row, values=[a["name"] for a in self.software])
         self.deep_combo.pack(side="left", fill="x", expand=True, padx=(0, 6), ipady=2)
-        # Preselect previous
         cur = self._get_app_by_id(self.selected_app_id) if self.selected_app_id else None
         if cur:
             try:
@@ -1170,7 +1139,6 @@ class App(tk.Tk):
             pass
 
     def _get_deep_app(self):
-        """Safe accessor — works even after page changes."""
         try:
             if hasattr(self, "deep_combo") and self.deep_combo.winfo_exists():
                 name = self.deep_combo.get()
@@ -1247,9 +1215,6 @@ class App(tk.Tk):
             return
         self.show_page("Leftover Scanner")
 
-    # ===================================================================
-    # LEFTOVER SCANNER
-    # ===================================================================
     def page_leftover(self, parent):
         t = self.theme
         bar = tk.Frame(parent, bg=t["bg"])
@@ -1336,9 +1301,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showerror("Delete", str(e))
 
-    # ===================================================================
-    # REGISTRY CLEANER
-    # ===================================================================
     def page_registry(self, parent):
         t = self.theme
         bar = tk.Frame(parent, bg=t["bg"])
@@ -1405,7 +1367,7 @@ class App(tk.Tk):
         app = self._get_reg_app()
         if not app:
             if not self.software:
-                messagebox.showwarning("Scan", "No applications loaded yet. Please wait or refresh.")
+                messagebox.showwarning("Scan", "No applications loaded yet.")
                 return
             app = self.software[0]
         self.status(f"Scanning registry for {app['name']}...")
@@ -1451,8 +1413,7 @@ class App(tk.Tk):
                 messagebox.showinfo("Delete", "Select entries first.")
                 return
             if not messagebox.askyesno("Confirm",
-                                        f"Delete {len(sel)} registry key(s)?\n"
-                                        "Backup first is recommended."):
+                                        f"Delete {len(sel)} registry key(s)?"):
                 return
             deleted = 0
             paths_deleted = []
@@ -1475,9 +1436,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showerror("Delete", str(e))
 
-    # ===================================================================
-    # STARTUP MANAGER
-    # ===================================================================
     def page_startup(self, parent):
         t = self.theme
         bar = tk.Frame(parent, bg=t["bg"])
@@ -1523,9 +1481,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showinfo("Open", str(e))
 
-    # ===================================================================
-    # SERVICES MANAGER
-    # ===================================================================
     def page_services(self, parent):
         t = self.theme
         bar = tk.Frame(parent, bg=t["bg"])
@@ -1565,9 +1520,6 @@ class App(tk.Tk):
             self.after(0, done)
         threading.Thread(target=worker, daemon=True).start()
 
-    # ===================================================================
-    # BATCH UNINSTALLER
-    # ===================================================================
     def page_batch(self, parent):
         t = self.theme
         outer, inner = self.card(parent, "Select Applications for Batch", "📚")
@@ -1619,9 +1571,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showerror("Batch", str(e))
 
-    # ===================================================================
-    # BACKUP & RESTORE
-    # ===================================================================
     def page_backup(self, parent):
         t = self.theme
         top_outer, top_inner = self.card(parent, "Backup Center", "💾")
@@ -1660,9 +1609,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showinfo("Backup", str(e))
 
-    # ===================================================================
-    # SYSTEM PROTECTION
-    # ===================================================================
     def page_protection(self, parent):
         t = self.theme
         outer, inner = self.card(parent, "Windows System Protection", "🛡")
@@ -1695,9 +1641,6 @@ class App(tk.Tk):
                         bg=t["card"], fg=t["warn"], font=("Segoe UI", 8, "italic"))
         note.pack(fill="x", padx=10, pady=(8, 10))
 
-    # ===================================================================
-    # HEALTH ANALYZER
-    # ===================================================================
     def page_health(self, parent):
         t = self.theme
         bar = tk.Frame(parent, bg=t["bg"])
@@ -1740,9 +1683,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showerror("Health", str(e))
 
-    # ===================================================================
-    # REPORTS
-    # ===================================================================
     def page_reports(self, parent):
         t = self.theme
         bar = tk.Frame(parent, bg=t["bg"])
@@ -1794,9 +1734,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showinfo("Open", str(e))
 
-    # ===================================================================
-    # SETTINGS
-    # ===================================================================
     def page_settings(self, parent):
         t = self.theme
         outer, inner = self.card(parent, "Advanced Settings", "🔧")
@@ -1848,9 +1785,6 @@ class App(tk.Tk):
         self.secondary_btn(row, "Browse", browse, "📂").pack(side="left", padx=2)
         self.primary_btn(row, "Save", save, icon="💾").pack(side="left", padx=2)
 
-    # ===================================================================
-    # ABOUT
-    # ===================================================================
     def page_about(self, parent):
         t = self.theme
         outer, inner = self.card(parent)
@@ -1889,16 +1823,13 @@ class App(tk.Tk):
         sep2 = tk.Frame(body, bg=t["border"], height=1)
         sep2.pack(fill="x", pady=10)
 
-        tk.Label(body, text="Run Command:", bg=t["card"], fg=t["muted"],
+        tk.Label(body, text="Build Command:", bg=t["card"], fg=t["muted"],
                  font=("Segoe UI", 8)).pack()
         tk.Label(body,
-                 text="Python3 uninstaller.py",
+                 text="pyinstaller --onefile --windowed --name SCITBOSS_Uninstaller uninstaller.py",
                  bg=t["entry"], fg=t["good"], font=("Consolas", 8),
                  padx=8, pady=4).pack(pady=3)
 
-    # ===================================================================
-    # CLOSE
-    # ===================================================================
     def _on_close(self):
         try:
             if messagebox.askyesno("Exit", "Close SCIT-BOSS Uninstaller?"):
@@ -1907,8 +1838,19 @@ class App(tk.Tk):
             self.destroy()
 
 
-# ===========================================================================
+# ===================================================================
+# RUN — everything in one file
+# ===================================================================
 if __name__ == "__main__":
+    # On Windows, enable DPI awareness for crisp UI
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:
+            pass
+
     try:
         app = App()
         app.mainloop()
