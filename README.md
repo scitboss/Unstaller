@@ -110,4 +110,6 @@ Install Command
 git clone https://github.com/scitboss/Unstaller.git
 cd Unstaller
 python3 Unstaller.py
+Or 
+python uninstaller.py
 ```
