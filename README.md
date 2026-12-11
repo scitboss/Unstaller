@@ -106,6 +106,7 @@ Modern title bar with **minimize / maximize / close** buttons and full drag supp
 > The app uses a modern dark UI with a custom title bar, sidebar navigation, and card-based dashboard layout.
 
 ```
+Install Command
 git clone https://github.com/scitboss/Unstaller.git
 cd Unstaller
 python3 Unstaller.py
